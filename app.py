@@ -186,7 +186,7 @@ for topic in overview["topics"]:
                         if pd.isna(speaker):
                             continue
 
-                        st.markdown(f"**{speaker}:**")
+                        st.markdown(f"**{speaker} :**")
                         st.write(str(value))
 
                 else:
