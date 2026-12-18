@@ -1,0 +1,110 @@
+{
+    "title": "Topic Modeling pada Data Transkrip Wawancara DAIC-WOZ",
+    "topic_modeling_description": "Topic modeling merupakan salah satu teknik analisis teks yang digunakan untuk menemukan tema atau topik tersembunyi dalam sekumpulan dokumen. Teknik ini membantu mengelompokkan kata-kata yang memiliki keterkaitan sehingga pola dan tema utama yang dibahas dalam kumpulan teks dapat lebih mudah diidentifikasi dan dipahami.",
+    "selected_model": {
+        "name": "BERTopic",
+        "description": "Dalam penelitian ini, dilakukan perbandingan terhadap empat metode topic modeling, yaitu Latent Dirichlet Allocation (LDA), Non-negative Matrix Factorization (NMF), BERTopic, dan Combined Topic Models (CTM). Berdasarkan hasil evaluasi Topic Coherence dan Topic Diversity, BERTopic terpilih sebagai model dengan hasil terbaik jauh melampaui model lainnya.",
+        "model_explanation": "BERTopic bekerja dengan mengelompokkan dokumen berdasarkan kemiripan makna atau konteksnya. Setelah dokumen dikelompokkan, model akan mengekstrak kata-kata yang paling mewakili setiap kelompok untuk menggambarkan topik yang ditemukan."
+    },
+    "dataset_description": "Distress Analysis Interview Corpus (DAIC-WOZ) merupakan dataset yang berisi wawancara klinis antara partisipan dan pewawancara virtual bernama Ellie. Dataset ini dikembangkan untuk mendukung penelitian terkait kondisi kesehatan mental, termasuk depresi, kecemasan, dan post-traumatic stress disorder (PTSD).",
+    "dataset_usage": "Dalam penelitian ini, data yang digunakan hanya berupa transkrip teks hasil wawancara dari DAIC-WOZ. Transkrip tersebut berisi percakapan antara partisipan dan pewawancara virtual. Melalui data teks ini, proses topic modeling dilakukan untuk menemukan dan mengeksplorasi berbagai topik yang muncul dalam percakapan.",
+    "topics": [
+        {
+            "display_name": "Topic 1",
+            "topic_id": 0,
+            "top_words": [
+                "children",
+                "ago",
+                "son",
+                "life",
+                "years",
+                "different",
+                "great",
+                "kids",
+                "easy",
+                "way"
+            ]
+        },
+        {
+            "display_name": "Topic 2",
+            "topic_id": 1,
+            "top_words": [
+                "life",
+                "went",
+                "different",
+                "years",
+                "right",
+                "did",
+                "cause",
+                "make",
+                "mean",
+                "going"
+            ]
+        },
+        {
+            "display_name": "Topic 3",
+            "topic_id": 2,
+            "top_words": [
+                "shes",
+                "try",
+                "help",
+                "job",
+                "person",
+                "better",
+                "issues",
+                "bad",
+                "close",
+                "make"
+            ]
+        },
+        {
+            "display_name": "Topic 4",
+            "topic_id": 3,
+            "top_words": [
+                "happy",
+                "nice",
+                "life",
+                "did",
+                "talking",
+                "got",
+                "business",
+                "going",
+                "way",
+                "enjoyed"
+            ]
+        },
+        {
+            "display_name": "Topic 5",
+            "topic_id": 4,
+            "top_words": [
+                "feel",
+                "mean",
+                "movie",
+                "working",
+                "better",
+                "getting",
+                "way",
+                "writing",
+                "la",
+                "felt"
+            ]
+        },
+        {
+            "display_name": "Topic 6",
+            "topic_id": 5,
+            "top_words": [
+                "hes",
+                "sleep",
+                "doing",
+                "physics",
+                "getting",
+                "school",
+                "night",
+                "years",
+                "happy",
+                "la"
+            ]
+        }
+    ],
+    "total_topics": 6
+}
