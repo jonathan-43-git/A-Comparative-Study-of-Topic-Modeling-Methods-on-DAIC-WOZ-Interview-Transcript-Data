@@ -1,2 +1,5 @@
 streamlit
 pandas
+bertopic
+joblib
+openpyxl
