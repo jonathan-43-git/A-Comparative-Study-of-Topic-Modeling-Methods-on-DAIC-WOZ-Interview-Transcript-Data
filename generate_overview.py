@@ -28,24 +28,23 @@ overview = {
     ),
 
     "selected_model": {
-        "name": "Combined Topic Models (CTM)",
+        "name": "CombinedTM (Contextualized Topic Models / CTMs)",
         "description": (
             "Dalam penelitian ini, dilakukan perbandingan terhadap "
             "empat metode topic modeling, yaitu Latent Dirichlet "
             "Allocation (LDA), Non-negative Matrix Factorization (NMF), "
-            "BERTopic, dan Combined Topic Models (CTM). Berdasarkan "
-            "hasil evaluasi Topic Coherence dan Topic "
-            "Diversity dalam penelitian ini, CTM terpilih "
+            "BERTopic, dan CombinedTM (varian Contextualized Topic Models / CTMs). "
+            "Berdasarkan hasil evaluasi Topic Coherence dan Topic "
+            "Diversity dalam penelitian ini, CombinedTM terpilih "
             "sebagai model dengan hasil terbaik."
         ),
         "model_explanation": (
-            "Combined Topic Models (CTM) merupakan metode topic modeling "
-            "yang menggabungkan pendekatan neural topic modeling dengan "
-            "representasi semantik berbasis embedding. Model ini "
-            "memanfaatkan informasi semantik dari dokumen untuk "
-            "membantu menemukan topik tersembunyi dalam kumpulan teks. "
-            "Setiap topik direpresentasikan melalui kumpulan kata "
-            "yang memiliki keterkaitan."
+            "CombinedTM (varian dari Contextualized Topic Models / CTMs) merupakan "
+            "metode neural topic modeling yang menggabungkan representasi "
+            "Bag-of-Words (BoW) dengan embedding kontekstual berbasis MPNet "
+            "(all-mpnet-base-v2). Model ini memanfaatkan informasi semantik dan "
+            "leksikal secara bersamaan pada segmen wawancara 160 kata untuk "
+            "menemukan 13 topik laten yang koheren dan beragam."
         )
     },
 

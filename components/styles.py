@@ -1,0 +1,255 @@
+"""Shared CSS styles and lightweight UI helper elements."""
+
+from __future__ import annotations
+
+import html
+
+import streamlit as st
+
+from config.topics import LABEL_DISCLAIMER_TEXT
+
+
+def inject_custom_css() -> None:
+    """Inject clean, consistent styling across all pages."""
+    st.markdown(
+        """
+        <style>
+        /* Layout breathing room */
+        .block-container {
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+            max-width: 1180px;
+        }
+
+        /* Hero banner */
+        .ctm-hero {
+            background: linear-gradient(135deg, #164E63 0%, #1F6F8B 55%, #2B8EAD 100%);
+            color: #FFFFFF;
+            padding: 2rem 2.25rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 24px rgba(22, 78, 99, 0.14);
+        }
+        .ctm-hero-eyebrow {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.88;
+            margin-bottom: 0.4rem;
+        }
+        .ctm-hero h1 {
+            color: #FFFFFF !important;
+            font-size: 1.95rem !important;
+            line-height: 1.25 !important;
+            margin: 0 0 0.7rem 0 !important;
+        }
+        .ctm-hero p {
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Metric / KPI cards */
+        .ctm-kpi-card {
+            background: #FFFFFF;
+            border: 1px solid #DCE5EC;
+            border-radius: 12px;
+            padding: 1.05rem 1.2rem;
+            height: 100%;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        .ctm-kpi-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #52657A;
+            margin-bottom: 0.25rem;
+        }
+        .ctm-kpi-value {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #164E63;
+            line-height: 1.2;
+        }
+        .ctm-kpi-sub {
+            font-size: 0.82rem;
+            color: #64748B;
+            margin-top: 0.3rem;
+        }
+
+        /* Section cards */
+        .ctm-card {
+            background: #FFFFFF;
+            border: 1px solid #DCE5EC;
+            border-radius: 14px;
+            padding: 1.25rem 1.4rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        /* Dominant topic highlight card */
+        .ctm-result-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F1F8FB 100%);
+            border: 1.5px solid #B6D7E4;
+            border-left: 6px solid #1F6F8B;
+            border-radius: 14px;
+            padding: 1.3rem 1.5rem;
+            margin-bottom: 0.65rem;
+        }
+        .ctm-result-eyebrow {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #1F6F8B;
+            margin-bottom: 0.3rem;
+        }
+        .ctm-result-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 0.55rem;
+        }
+
+        /* Word pills */
+        .ctm-pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.42rem;
+            margin: 0.35rem 0 0.6rem 0;
+        }
+        .ctm-pill {
+            display: inline-block;
+            background: #E6F2F7;
+            color: #145268;
+            border: 1px solid #C2DFEB;
+            padding: 0.24rem 0.68rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Subtle status badge */
+        .ctm-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+        .ctm-status-standby {
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #FDE68A;
+        }
+        .ctm-status-ready {
+            background: #DCFCE7;
+            color: #166534;
+            border: 1px solid #BBF7D0;
+        }
+
+        /* Chat dialogue bubbles */
+        .ctm-chat-turn {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0.65rem;
+        }
+        .ctm-chat-turn.interviewer {
+            align-items: flex-start;
+        }
+        .ctm-chat-turn.participant {
+            align-items: flex-end;
+        }
+        .ctm-chat-speaker {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #64748B;
+            margin: 0 0.35rem 0.18rem 0.35rem;
+        }
+        .ctm-chat-bubble {
+            max-width: 84%;
+            padding: 0.55rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            line-height: 1.48;
+            word-wrap: break-word;
+        }
+        .ctm-chat-bubble.interviewer {
+            background: #EEF3F7;
+            color: #1E293B;
+            border: 1px solid #DCE5EC;
+            border-bottom-left-radius: 4px;
+        }
+        .ctm-chat-bubble.participant {
+            background: #E6F4F9;
+            color: #0F2937;
+            border: 1px solid #BCE0EE;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Label disclaimer caption */
+        .ctm-label-disclaimer {
+            font-size: 0.82rem;
+            color: #52657A;
+            background: #F1F5F9;
+            border-left: 3px solid #94A3B8;
+            padding: 0.45rem 0.75rem;
+            border-radius: 6px;
+            margin: 0.35rem 0 0.85rem 0;
+        }
+
+        /* Disclaimer callout */
+        .ctm-academic-box {
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-left: 4px solid #D97706;
+            color: #78350F;
+            padding: 0.9rem 1.15rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_word_pills(words: list[str] | tuple[str, ...]) -> None:
+    """Render representative top words as styled pills."""
+    pills_html = "".join(
+        f'<span class="ctm-pill">{html.escape(str(word))}</span>'
+        for word in words
+        if str(word).strip()
+    )
+    st.markdown(f'<div class="ctm-pill-row">{pills_html}</div>', unsafe_allow_html=True)
+
+
+def render_label_disclaimer() -> None:
+    """Render the mandatory asterisk (*) disclaimer beneath interpretative topic labels."""
+    st.markdown(
+        f'<div class="ctm-label-disclaimer">{html.escape(LABEL_DISCLAIMER_TEXT)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_model_status_badge(is_loaded: bool) -> None:
+    """Render a subtle indicator showing whether CombinedTM + MPNet is cached in memory."""
+    if is_loaded:
+        st.markdown(
+            '<span class="ctm-status-badge ctm-status-ready">'
+            '&#9679; Model Ready in Cache (CombinedTM + MPNet)</span>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            '<span class="ctm-status-badge ctm-status-standby">'
+            '&#9679; Standby — model akan dimuat saat prediksi pertama (~15–30 detik)</span>',
+            unsafe_allow_html=True,
+        )
