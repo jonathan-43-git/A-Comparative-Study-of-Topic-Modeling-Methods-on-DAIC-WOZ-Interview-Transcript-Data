@@ -16,49 +16,51 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-SPEAKER_ALIASES = ("person", "user", "speaker", "role")
+SPEAKER_ALIASES = ("speaker", "person", "user", "role")
 TRANSCRIPT_ALIASES = ("transcript", "value", "text", "utterance")
-PHQ_ALIASES = ("phq", "phq_score", "phq8")
+PHQ_ALIASES = ("phq-score", "phq_score", "phq", "phq8")
+
+TEMPLATE_COLUMNS = ["speaker", "transcript", "phq-score"]
 
 TEMPLATE_ROWS: list[dict[str, object]] = [
     {
-        "person": "Interviewer",
+        "speaker": "Interviewer",
         "transcript": "How have you been sleeping lately?",
-        "phq": 12,
+        "phq-score": 12,
     },
     {
-        "person": "Participant",
+        "speaker": "Participant",
         "transcript": (
             "Honestly I have been waking up at 3 AM almost every night and "
             "struggling to fall back asleep for hours."
         ),
-        "phq": "",
+        "phq-score": "",
     },
     {
-        "person": "Interviewer",
+        "speaker": "Interviewer",
         "transcript": "Have you talked to anyone or tried anything that helps you rest better?",
-        "phq": "",
+        "phq-score": "",
     },
     {
-        "person": "Participant",
+        "speaker": "Participant",
         "transcript": (
             "I started going to therapy last month and my therapist suggested "
             "a calmer bedtime routine before I lie down in bed."
         ),
-        "phq": "",
+        "phq-score": "",
     },
     {
-        "person": "Interviewer",
+        "speaker": "Interviewer",
         "transcript": "How has that affected your mood and energy during the week?",
-        "phq": "",
+        "phq-score": "",
     },
     {
-        "person": "Participant",
+        "speaker": "Participant",
         "transcript": (
             "Some days I still feel tired and worried at work, but talking "
             "through my stress has helped me feel more hopeful."
         ),
-        "phq": "",
+        "phq-score": "",
     },
 ]
 
@@ -80,20 +82,20 @@ class ParsedTranscript:
 
 def build_template_csv_bytes() -> bytes:
     """Generate a ready-to-use CSV template in memory."""
-    df = pd.DataFrame(TEMPLATE_ROWS, columns=["person", "transcript", "phq"])
+    df = pd.DataFrame(TEMPLATE_ROWS, columns=TEMPLATE_COLUMNS)
     return df.to_csv(index=False).encode("utf-8")
 
 
 def build_template_xlsx_bytes() -> bytes:
     """Generate a ready-to-use XLSX template in memory using openpyxl."""
-    df = pd.DataFrame(TEMPLATE_ROWS, columns=["person", "transcript", "phq"])
+    df = pd.DataFrame(TEMPLATE_ROWS, columns=TEMPLATE_COLUMNS)
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         df.to_excel(writer, index=False, sheet_name="Transcript")
         ws = writer.sheets["Transcript"]
         ws.column_dimensions["A"].width = 16
         ws.column_dimensions["B"].width = 82
-        ws.column_dimensions["C"].width = 12
+        ws.column_dimensions["C"].width = 14
     buffer.seek(0)
     return buffer.getvalue()
 
@@ -131,7 +133,7 @@ def _read_dataframe(file_bytes: bytes, filename: str) -> pd.DataFrame:
             except UnicodeDecodeError:
                 continue
         if decoded_text is None:
-            raise ValueError("Gagal mendekode file CSV. Pastikan file berformat teks UTF-8.")
+            raise ValueError("Gagal membaca file CSV. Pastikan file berformat teks UTF-8.")
 
         delimiter = _detect_csv_delimiter(decoded_text)
         return pd.read_csv(io.StringIO(decoded_text), sep=delimiter)
@@ -164,15 +166,9 @@ def parse_uploaded_transcript(file_bytes: bytes, filename: str) -> ParsedTranscr
     phq_col = _find_column(list(df.columns), PHQ_ALIASES)
 
     if speaker_col is None:
-        raise ValueError(
-            "Kolom pembicara tidak ditemukan. Gunakan salah satu nama kolom: "
-            f"{', '.join(SPEAKER_ALIASES)}."
-        )
+        raise ValueError("Kolom `speaker` tidak ditemukan pada file yang diunggah.")
     if transcript_col is None:
-        raise ValueError(
-            "Kolom transkrip tidak ditemukan. Gunakan salah satu nama kolom: "
-            f"{', '.join(TRANSCRIPT_ALIASES)}."
-        )
+        raise ValueError("Kolom `transcript` tidak ditemukan pada file yang diunggah.")
 
     dialogue: list[dict[str, str]] = []
     participant_utterances_list: list[str] = []
@@ -210,7 +206,7 @@ def parse_uploaded_transcript(file_bytes: bytes, filename: str) -> ParsedTranscr
             phq_value = float(numeric_series.iloc[0])
 
     preview_df = pd.DataFrame(
-        [{"Speaker": turn["speaker"], "Transcript": turn["value"]} for turn in dialogue]
+        [{"speaker": turn["speaker"], "transcript": turn["value"]} for turn in dialogue]
     )
 
     return ParsedTranscript(

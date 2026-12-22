@@ -1,4 +1,4 @@
-"""Page 0: Home — Research Overview, Key Metrics, and Quick Navigation."""
+"""Page 0: Home — DAIC-WOZ Project Hero, Uniform Quick Navigation, Research Info, and Direct Technical Section."""
 
 from __future__ import annotations
 
@@ -15,18 +15,17 @@ inject_custom_css()
 overview = load_overview_data()
 
 # ==========================================
-# HERO SECTION
+# 1. HERO SECTION
 # ==========================================
 st.markdown(
     f"""
     <div class="ctm-hero">
-        <div class="ctm-hero-eyebrow">DAIC-WOZ Clinical Interview Analysis &bull; CombinedTM (CTMs)</div>
+        <div class="ctm-hero-eyebrow">Eksplorasi Tema Percakapan &bull; Dataset DAIC-WOZ</div>
         <h1>{html.escape(overview["title"])}</h1>
         <p>
-            Eksplorasi tematik dan inferensi topik langsung (<em>live inference</em>) menggunakan model
-            <strong>CombinedTM</strong> (varian <em>Contextualized Topic Models / CTMs</em> yang menggabungkan
-            representasi Bag-of-Words dan embedding <code>all-mpnet-base-v2</code>,
-            <code>K = 13</code>, <code>min_df = 8</code>, pelatihan berbasis segmen 160 kata).
+            Aplikasi ini memetakan tema-tema utama yang dibahas partisipan dalam transkrip
+            wawancara klinis <strong>DAIC-WOZ</strong>—mulai dari kualitas tidur, hubungan
+            keluarga, pekerjaan, hingga dukungan kesehatan mental—secara otomatis dan mudah dipahami.
         </p>
     </div>
     """,
@@ -34,143 +33,142 @@ st.markdown(
 )
 
 # ==========================================
-# KEY METRIC CARDS
+# 2. NAVIGASI CEPAT (CARD SATU UKURAN, SINGKAT)
 # ==========================================
-c1, c2, c3, c4 = st.columns(4)
+st.subheader("Mulai Eksplorasi")
 
-with c1:
+nav_cols = st.columns(3)
+pages = st.session_state.get("_pages", {})
+
+nav_items = [
+    {
+        "title": "1. Topic Explorer",
+        "desc": "Lihat 13 topik utama wawancara DAIC-WOZ, kata kunci utamanya, dan contoh transkrip asli.",
+        "btn": "Buka Topic Explorer",
+        "key": "nav_sec1",
+        "page_key": "topic_explorer",
+    },
+    {
+        "title": "2. Test Data Simulator",
+        "desc": "Coba simulasi prediksi topik pada sampel wawancara acak dari data uji DAIC-WOZ.",
+        "btn": "Buka Simulator",
+        "key": "nav_sec2",
+        "page_key": "test_simulator",
+    },
+    {
+        "title": "3. Custom Transcript Analyzer",
+        "desc": "Unggah file transkrip wawancara Anda sendiri untuk melihat prediksi topiknya.",
+        "btn": "Buka Analyzer",
+        "key": "nav_sec3",
+        "page_key": "custom_analyzer",
+    },
+]
+
+for col, item in zip(nav_cols, nav_items):
+    with col:
+        with st.container(border=True):
+            st.markdown(
+                f"""
+                <div class="ctm-nav-card-body">
+                    <div class="ctm-nav-card-title">{html.escape(item["title"])}</div>
+                    <p class="ctm-nav-card-desc">{html.escape(item["desc"])}</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button(item["btn"], key=item["key"], use_container_width=True, type="primary"):
+                if item["page_key"] in pages:
+                    st.switch_page(pages[item["page_key"]])
+
+st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
+
+# ==========================================
+# 3. INFORMASI TERKAIT PENELITIAN
+# ==========================================
+st.subheader("Tentang Penelitian & Dataset DAIC-WOZ")
+
+res_left, res_right = st.columns(2)
+
+with res_left:
+    with st.container(border=True):
+        st.markdown("##### Apa itu Topic Modeling?")
+        st.write(overview["topic_modeling_description"])
+
+with res_right:
+    with st.container(border=True):
+        st.markdown("##### Dataset Wawancara DAIC-WOZ")
+        st.write(overview["dataset_description"])
+        st.write(overview["dataset_usage"])
+
+st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
+
+# ==========================================
+# 4. INFORMASI TEKNIS MODEL (LANGSUNG DITAMPILKAN)
+# ==========================================
+st.subheader("Informasi Teknis Model — CombinedTM (CTMs)")
+
+k1, k2, k3, k4 = st.columns(4)
+with k1:
     st.markdown(
         """
         <div class="ctm-kpi-card">
-            <div class="ctm-kpi-label">Discovered Topics</div>
+            <div class="ctm-kpi-label">Jumlah Topik</div>
             <div class="ctm-kpi-value">13 Topics</div>
-            <div class="ctm-kpi-sub">K = 13 &bull; min_df = 8 &bull; 160-word segments</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-with c2:
+with k2:
     st.markdown(
         """
         <div class="ctm-kpi-card">
             <div class="ctm-kpi-label">Coherence (C<sub>v</sub>)</div>
             <div class="ctm-kpi-value">0.5536</div>
-            <div class="ctm-kpi-sub">5-seed mean: 0.5312 &plusmn; 0.0149</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-with c3:
+with k3:
     st.markdown(
         """
         <div class="ctm-kpi-card">
             <div class="ctm-kpi-label">Topic Diversity</div>
             <div class="ctm-kpi-value">0.8231</div>
-            <div class="ctm-kpi-sub">5-seed mean: 0.8462</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-with c4:
+with k4:
     st.markdown(
         """
         <div class="ctm-kpi-card">
-            <div class="ctm-kpi-label">DAIC-WOZ Corpus</div>
-            <div class="ctm-kpi-value">189 Participants</div>
-            <div class="ctm-kpi-sub">142 Train+Val (1,449 segs) / 47 Test</div>
+            <div class="ctm-kpi-label">Partisipan DAIC-WOZ</div>
+            <div class="ctm-kpi-value">189 Partisipan</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-st.markdown("<div style='height: 1.25rem;'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height: 0.85rem;'></div>", unsafe_allow_html=True)
 
-# ==========================================
-# QUICK NAVIGATION
-# ==========================================
-st.subheader("Navigasi Cepat")
-
-nav_cols = st.columns(3)
-pages = st.session_state.get("_pages", {})
-
-with nav_cols[0]:
-    with st.container(border=True):
-        st.markdown("#### 1. Topic Explorer")
-        st.write(
-            "Telusuri 13 topik hasil pemodelan CombinedTM lengkap dengan label interpretatif*, "
-            "10 kata representatif, dokumen representatif, dan contoh transkrip wawancara asli."
-        )
-        if st.button("Buka Topic Explorer", key="nav_sec1", use_container_width=True, type="primary"):
-            if "topic_explorer" in pages:
-                st.switch_page(pages["topic_explorer"])
-
-with nav_cols[1]:
-    with st.container(border=True):
-        st.markdown("#### 2. Test Data Simulator")
-        st.write(
-            "Uji inferensi langsung (live CombinedTM) secara acak pada 13 sampel partisipan "
-            "uji DAIC-WOZ (1 sampel per topik dominan) beserta dialog asli dan konteks PHQ-8."
-        )
-        if st.button("Buka Test Data Simulator", key="nav_sec2", use_container_width=True, type="primary"):
-            if "test_simulator" in pages:
-                st.switch_page(pages["test_simulator"])
-
-with nav_cols[2]:
-    with st.container(border=True):
-        st.markdown("#### 3. Custom Transcript Analyzer")
-        st.write(
-            "Unggah transkrip wawancara baru (.csv / .xlsx) atau unduh template siap pakai "
-            "untuk mengekstrak ucapan Partisipan dan memprediksi distribusi 13 topik secara langsung."
-        )
-        if st.button("Buka Custom Analyzer", key="nav_sec3", use_container_width=True, type="primary"):
-            if "custom_analyzer" in pages:
-                st.switch_page(pages["custom_analyzer"])
-
-st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
-
-# ==========================================
-# RESEARCH & DATASET OVERVIEW
-# ==========================================
-st.subheader("Ringkasan Penelitian & Metodologi")
-
-col_left, col_right = st.columns(2)
-
-with col_left:
-    with st.container(border=True):
-        st.markdown("##### Apa itu Topic Modeling?")
-        st.write(overview["topic_modeling_description"])
-
+with st.container(border=True):
+    tech_left, tech_right = st.columns(2)
+    with tech_left:
         st.markdown(f"##### Model Terpilih: {overview['selected_model']['name']}")
         st.write(overview["selected_model"]["description"])
-
-        st.markdown("##### Cara Kerja CombinedTM")
+    with tech_right:
+        st.markdown("##### Cara Kerja & Konfigurasi Utama")
         st.write(overview["selected_model"]["model_explanation"])
-
-with col_right:
-    with st.container(border=True):
-        st.markdown("##### Tentang Dataset DAIC-WOZ")
-        st.write(overview["dataset_description"])
-
-        st.markdown("##### Penggunaan Dataset dalam Penelitian")
-        st.write(overview["dataset_usage"])
-
-        st.markdown("##### Konfigurasi Model Final")
         st.markdown(
-            """
-            - **Arsitektur:** CombinedTM (`prodLDA`, hidden sizes `100 × 100`, ReLU, dropout `0.2`)
-            - **Contextual Backbone:** `sentence-transformers/all-mpnet-base-v2` (768-dim, frozen)
-            - **Vocabulary & Segmentasi:** 998 kata (`min_df=8`, `max_df=0.5`), jendela 160 kata (*overlap* 30 kata)
-            - **Skema Evaluasi:** Zero-leakage segment-level training (142 Train+Val, 47 Held-out Test, seed terkunci `42`)
-            """
+            "- **Embedding Kontekstual:** `sentence-transformers/all-mpnet-base-v2`\n"
+            "- **Kombinasi Fitur:** Bag-of-Words (BoW, `min_df=8`) + MPNet Embeddings\n"
+            "- **Pelatihan:** Berbasis segmen 160 kata pada 142 partisipan Train+Val (47 partisipan Test terpisah)"
         )
 
 st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
 # ==========================================
-# ACADEMIC / NON-DIAGNOSTIC DISCLAIMER
+# 5. CATATAN AKADEMIK & NON-DIAGNOSTIK
 # ==========================================
 st.markdown(
     f"""

@@ -31,12 +31,11 @@ def inject_custom_css() -> None:
             box-shadow: 0 8px 24px rgba(22, 78, 99, 0.14);
         }
         .ctm-hero-eyebrow {
-            font-size: 0.8rem;
+            font-size: 0.84rem;
             font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            opacity: 0.88;
-            margin-bottom: 0.4rem;
+            letter-spacing: 0.04em;
+            opacity: 0.9;
+            margin-bottom: 0.45rem;
         }
         .ctm-hero h1 {
             color: #FFFFFF !important;
@@ -45,9 +44,29 @@ def inject_custom_css() -> None:
             margin: 0 0 0.7rem 0 !important;
         }
         .ctm-hero p {
-            color: rgba(255, 255, 255, 0.92);
-            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.93);
+            font-size: 1.03rem;
             line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Uniform quick-navigation card content */
+        .ctm-nav-card-body {
+            min-height: 108px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .ctm-nav-card-title {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #164E63;
+            margin: 0 0 0.45rem 0;
+        }
+        .ctm-nav-card-desc {
+            font-size: 0.92rem;
+            color: #475569;
+            line-height: 1.5;
             margin: 0;
         }
 
@@ -69,7 +88,7 @@ def inject_custom_css() -> None:
             margin-bottom: 0.25rem;
         }
         .ctm-kpi-value {
-            font-size: 1.55rem;
+            font-size: 1.5rem;
             font-weight: 700;
             color: #164E63;
             line-height: 1.2;
@@ -78,16 +97,6 @@ def inject_custom_css() -> None:
             font-size: 0.82rem;
             color: #64748B;
             margin-top: 0.3rem;
-        }
-
-        /* Section cards */
-        .ctm-card {
-            background: #FFFFFF;
-            border: 1px solid #DCE5EC;
-            border-radius: 14px;
-            padding: 1.25rem 1.4rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
 
         /* Dominant topic highlight card */
@@ -108,28 +117,115 @@ def inject_custom_css() -> None:
             margin-bottom: 0.3rem;
         }
         .ctm-result-title {
-            font-size: 1.35rem;
+            font-size: 1.38rem;
             font-weight: 700;
             color: #0F172A;
-            margin-bottom: 0.55rem;
+            margin-bottom: 0.5rem;
         }
 
-        /* Word pills */
+        /* Word pills (small, standard & large) */
         .ctm-pill-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.42rem;
-            margin: 0.35rem 0 0.6rem 0;
+            gap: 0.5rem;
+            margin: 0.45rem 0 0.85rem 0;
+        }
+        .ctm-pill-row-sm {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.32rem;
+            margin: 0;
+        }
+        .ctm-top3-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: stretch;
+            margin-top: 0.35rem;
+        }
+        @media (max-width: 900px) {
+            .ctm-top3-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .ctm-top3-card {
+            background: #FFFFFF;
+            border: 1px solid #DCE5EC;
+            border-radius: 12px;
+            padding: 1.05rem 1.15rem 1.2rem 1.15rem;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        .ctm-top3-rank {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #164E63;
+            margin-bottom: 0.3rem;
+        }
+        .ctm-top3-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.38;
+            min-height: 2.8rem;
+            margin-bottom: 0.65rem;
+        }
+        .ctm-top3-metric-label {
+            font-size: 0.78rem;
+            color: #64748B;
+            margin-bottom: 0.1rem;
+        }
+        .ctm-top3-metric-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1E293B;
+            line-height: 1.2;
+            margin-bottom: 0.75rem;
+        }
+        .ctm-top3-words-wrap {
+            margin-top: auto;
+            padding-top: 0.25rem;
+        }
+        .ctm-top3-words-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #64748B;
+            margin-bottom: 0.4rem;
+        }
+        .ctm-pill-sm {
+            display: inline-block;
+            background: #EFF6F9;
+            color: #335C6E;
+            border: 1px solid #D3E5EE;
+            padding: 0.14rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            line-height: 1.35;
         }
         .ctm-pill {
             display: inline-block;
             background: #E6F2F7;
             color: #145268;
             border: 1px solid #C2DFEB;
-            padding: 0.24rem 0.68rem;
+            padding: 0.28rem 0.75rem;
             border-radius: 999px;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             font-weight: 500;
+        }
+        .ctm-pill-lg {
+            display: inline-block;
+            background: #E6F2F7;
+            color: #12485C;
+            border: 1px solid #B8D9E8;
+            padding: 0.45rem 1.05rem;
+            border-radius: 999px;
+            font-size: 1.08rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
         }
 
         /* Subtle status badge */
@@ -221,14 +317,26 @@ def inject_custom_css() -> None:
     )
 
 
-def render_word_pills(words: list[str] | tuple[str, ...]) -> None:
-    """Render representative top words as styled pills."""
+def render_word_pills(
+    words: list[str] | tuple[str, ...],
+    large: bool = False,
+    size: str | None = None,
+) -> None:
+    """Render representative top words as styled pills ('sm', 'md', or 'lg')."""
+    resolved = size or ("lg" if large else "md")
+    if resolved == "sm":
+        row_class, pill_class = "ctm-pill-row-sm", "ctm-pill-sm"
+    elif resolved == "lg":
+        row_class, pill_class = "ctm-pill-row", "ctm-pill-lg"
+    else:
+        row_class, pill_class = "ctm-pill-row", "ctm-pill"
+
     pills_html = "".join(
-        f'<span class="ctm-pill">{html.escape(str(word))}</span>'
+        f'<span class="{pill_class}">{html.escape(str(word))}</span>'
         for word in words
         if str(word).strip()
     )
-    st.markdown(f'<div class="ctm-pill-row">{pills_html}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="{row_class}">{pills_html}</div>', unsafe_allow_html=True)
 
 
 def render_label_disclaimer() -> None:
@@ -239,17 +347,20 @@ def render_label_disclaimer() -> None:
     )
 
 
-def render_model_status_badge(is_loaded: bool) -> None:
-    """Render a subtle indicator showing whether CombinedTM + MPNet is cached in memory."""
+def get_model_status_badge_html(is_loaded: bool) -> str:
+    """Return HTML markup for the CombinedTM + MPNet cache status badge."""
     if is_loaded:
-        st.markdown(
+        return (
             '<span class="ctm-status-badge ctm-status-ready">'
-            '&#9679; Model Ready in Cache (CombinedTM + MPNet)</span>',
-            unsafe_allow_html=True,
+            '&#9679; Model Ready in Cache (CombinedTM + MPNet)</span>'
         )
-    else:
-        st.markdown(
-            '<span class="ctm-status-badge ctm-status-standby">'
-            '&#9679; Standby — model akan dimuat saat prediksi pertama (~15–30 detik)</span>',
-            unsafe_allow_html=True,
-        )
+    return (
+        '<span class="ctm-status-badge ctm-status-standby">'
+        '&#9679; Standby — model akan dimuat saat prediksi pertama (~15–30 detik)</span>'
+    )
+
+
+def render_model_status_badge(is_loaded: bool, target=None) -> None:
+    """Render (or cleanly replace in an st.empty() slot) the model status badge."""
+    slot = target if target is not None else st
+    slot.markdown(get_model_status_badge_html(is_loaded), unsafe_allow_html=True)

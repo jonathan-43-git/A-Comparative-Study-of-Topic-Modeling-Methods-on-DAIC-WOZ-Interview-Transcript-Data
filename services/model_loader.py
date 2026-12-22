@@ -7,6 +7,7 @@ All heavy ML imports happen strictly inside @st.cache_resource and inference hel
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -16,18 +17,23 @@ import streamlit as st
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DEPLOY_DIR = str((BASE_DIR / "ctm_final_deployment").resolve())
 
-_MODEL_LOADED: bool = False
+
+@st.cache_resource(show_spinner=False)
+def _get_loader_state() -> dict[str, bool]:
+    """Process-wide state whose lifetime matches @st.cache_resource (survives hot-reloads & clears with cache)."""
+    return {"loaded": False}
 
 
 def is_model_loaded() -> bool:
     """Return True if the cached CombinedTM + MPNet predictor has been initialized."""
-    return _MODEL_LOADED
+    return bool(_get_loader_state().get("loaded", False))
 
 
 @st.cache_resource(show_spinner=False)
 def get_ctm_predictor(deploy_dir: str = DEFAULT_DEPLOY_DIR) -> Any:
     """Lazily load and cache CTMDeploymentPredictor on CPU."""
-    global _MODEL_LOADED
+    os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
 
     deploy_path = str(Path(deploy_dir).resolve())
     if deploy_path not in sys.path:
@@ -36,7 +42,7 @@ def get_ctm_predictor(deploy_dir: str = DEFAULT_DEPLOY_DIR) -> Any:
     from ctm_predictor import CTMDeploymentPredictor
 
     predictor = CTMDeploymentPredictor(deploy_path, device="cpu")
-    _MODEL_LOADED = True
+    _get_loader_state()["loaded"] = True
     return predictor
 
 
@@ -49,6 +55,7 @@ def run_ctm_prediction(
 ) -> dict[str, Any]:
     """Load the cached predictor (if needed) and run CPU inference under torch.inference_mode."""
     predictor = get_ctm_predictor(deploy_dir=deploy_dir)
+    _get_loader_state()["loaded"] = True
 
     import torch
 

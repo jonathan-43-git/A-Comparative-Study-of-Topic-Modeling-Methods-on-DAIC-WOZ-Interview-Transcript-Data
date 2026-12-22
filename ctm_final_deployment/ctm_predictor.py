@@ -23,6 +23,12 @@ def _to_numpy(x) -> np.ndarray:
     return np.asarray(x)
 
 def _ensure_nltk():
+    import tempfile
+
+    tmp_nltk = Path(tempfile.gettempdir()) / "nltk_data"
+    if str(tmp_nltk) not in nltk.data.path:
+        nltk.data.path.append(str(tmp_nltk))
+
     required = [
         ("corpora/wordnet", "wordnet"),
         ("corpora/omw-1.4", "omw-1.4"),
@@ -33,7 +39,10 @@ def _ensure_nltk():
         try:
             nltk.data.find(path)
         except LookupError:
-            nltk.download(pkg, quiet=True)
+            ok = nltk.download(pkg, quiet=True)
+            if not ok:
+                tmp_nltk.mkdir(parents=True, exist_ok=True)
+                nltk.download(pkg, download_dir=str(tmp_nltk), quiet=True)
 
 
 def _wn_pos(tag: str) -> str:

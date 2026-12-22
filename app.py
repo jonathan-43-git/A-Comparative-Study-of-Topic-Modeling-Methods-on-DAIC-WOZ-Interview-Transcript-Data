@@ -8,10 +8,10 @@ from __future__ import annotations
 import streamlit as st
 
 st.set_page_config(
-    page_title="CombinedTM — DAIC-WOZ Topic Modeling",
+    page_title="Topic Modeling — Transkrip Wawancara DAIC-WOZ",
     page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 home_page = st.Page(
@@ -44,18 +44,10 @@ st.session_state["_pages"] = {
     "custom_analyzer": custom_analyzer_page,
 }
 
-with st.sidebar:
-    st.markdown("### CombinedTM (CTMs)")
-    st.caption(
-        "DAIC-WOZ Clinical Interview Topic Modeling\n\n"
-        "MPNet + BoW • K = 13 • min_df = 8"
-    )
-    st.divider()
-
 navigation = st.navigation(
     {
-        "Overview": [home_page],
-        "Interactive Sections": [
+        "Menu": [
+            home_page,
             topic_explorer_page,
             test_simulator_page,
             custom_analyzer_page,

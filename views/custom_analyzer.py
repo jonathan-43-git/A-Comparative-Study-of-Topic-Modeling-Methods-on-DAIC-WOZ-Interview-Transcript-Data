@@ -17,29 +17,27 @@ from services.transcript_parser import (
     parse_uploaded_transcript,
 )
 
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
+
 inject_custom_css()
 
-st.title("Section 3 — Custom Transcript Analyzer")
+st.title("Custom Transcript Analyzer")
 st.caption(
-    "Unggah file transkrip wawancara (.csv atau .xlsx) untuk mengekstrak ucapan "
-    "Participant secara otomatis dan menjalankan inferensi topik langsung menggunakan CombinedTM."
+    "Unggah file transkrip wawancara (.csv atau .xlsx) untuk menganalisis dan "
+    "memprediksi topik utama dari ucapan Participant."
 )
 
 # Subtle live model status badge
 status_placeholder = st.empty()
-with status_placeholder.container():
-    render_model_status_badge(is_model_loaded())
+render_model_status_badge(is_model_loaded(), target=status_placeholder)
 
 # ==========================================
 # 1. DOWNLOADABLE TEMPLATES
 # ==========================================
 with st.container(border=True):
-    st.markdown("#### 1. Unduh Template Transkrip Siap Pakai")
+    st.markdown("#### 1. Unduh Template Transkrip")
     st.write(
-        "Gunakan template berikut sebagai panduan format. Kolom yang didukung bersifat "
-        "*case-insensitive*: **Speaker** (`person`, `user`, `speaker`, `role`), "
-        "**Transcript** (`transcript`, `value`, `text`, `utterance`), dan opsional "
-        "**PHQ-8** (`phq`, `phq_score`, `phq8`)."
+        "Gunakan template berikut dengan kolom `speaker`, `transcript`, dan `phq-score` (opsional)."
     )
     dl_col1, dl_col2, _ = st.columns([1.2, 1.2, 1.6])
     with dl_col1:
@@ -62,11 +60,11 @@ with st.container(border=True):
 st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
 
 # ==========================================
-# 2. FILE UPLOAD & PARSING
+# 2. FILE UPLOAD & PARSING (MAX 20 MB)
 # ==========================================
 st.markdown("#### 2. Unggah Transkrip Wawancara")
 uploaded_file = st.file_uploader(
-    "Pilih file transkrip (.csv dengan delimiter koma/tab/titik koma, atau .xlsx)",
+    "Pilih file transkrip (.csv atau .xlsx, maksimal 20 MB)",
     type=["csv", "xlsx"],
     key="sec3_uploader",
 )
@@ -75,12 +73,16 @@ if uploaded_file is None:
     st.session_state["sec3_file_sig"] = None
     st.session_state["sec3_prediction"] = None
     st.info(
-        "Unggah file `.csv` atau `.xlsx` di atas (atau unduh dan unggah kembali file template) "
-        "untuk melihat pratinjau dialog dan memprediksi distribusi 13 topik CombinedTM."
+        "Unggah file `.csv` atau `.xlsx` di atas untuk melihat pratinjau dialog dan "
+        "menjalankan prediksi topik."
     )
     st.stop()
 
 file_bytes = uploaded_file.getvalue()
+if len(file_bytes) > MAX_UPLOAD_BYTES:
+    st.error("Ukuran file melebihi batas maksimum 20 MB. Silakan unggah file yang lebih kecil.")
+    st.stop()
+
 file_sig = f"{uploaded_file.name}:{hashlib.md5(file_bytes).hexdigest()}"
 
 if st.session_state.get("sec3_file_sig") != file_sig:
@@ -90,16 +92,16 @@ if st.session_state.get("sec3_file_sig") != file_sig:
 try:
     parsed = parse_uploaded_transcript(file_bytes, uploaded_file.name)
 except Exception as exc:
-    st.error(f"Gagal membaca atau mem-parsing file `{uploaded_file.name}`: {exc}")
+    st.error(f"Gagal membaca file `{uploaded_file.name}`: {exc}")
     st.stop()
 
 # ==========================================
 # 3. EXTRACTION STATS & OPTIONAL PHQ-8 CARD
 # ==========================================
-st.markdown("#### 3. Ringkasan Ekstraksi & Pratinjau Dialog")
+st.markdown("#### 3. Pratinjau Dialog")
 
 if parsed.phq_score is not None:
-    severity_label, binary_status = get_phq_severity(parsed.phq_score)
+    severity_label, _ = get_phq_severity(parsed.phq_score)
     phq_display = (
         f"{int(parsed.phq_score)}"
         if float(parsed.phq_score).is_integer()
@@ -122,36 +124,17 @@ else:
     s2.metric("Participant Utterances", parsed.participant_utterances)
     s3.metric("Participant Word Count", f"{parsed.participant_word_count} kata")
 
-st.caption(
-    f"Kolom terdeteksi — Speaker: `{parsed.speaker_column}`, "
-    f"Transcript: `{parsed.transcript_column}`"
-    + (f", PHQ: `{parsed.phq_column}`" if parsed.phq_column else "")
-)
-
 tab_chat, tab_table = st.tabs(["Pratinjau Dialog (Chat)", "Pratinjau Tabel"])
 with tab_chat:
     render_dialogue(parsed.dialogue, height=360)
 with tab_table:
     st.dataframe(parsed.preview_df, use_container_width=True, hide_index=True, height=360)
 
-with st.expander("Lihat Teks Gabungan Ucapan Participant (Input ke CombinedTM)", expanded=False):
-    st.caption(
-        "Hanya ucapan dengan speaker `Participant` yang diekstrak dan diteruskan langsung ke "
-        "`CTMDeploymentPredictor.predict_text(..., already_cleaned=False)`."
-    )
-    st.text_area(
-        "raw_participant_text",
-        value=parsed.raw_participant_text,
-        height=150,
-        disabled=True,
-        label_visibility="collapsed",
-    )
-
 # Minimum content validation notice
 if parsed.participant_utterances == 0 or parsed.participant_word_count == 0:
     st.error(
         "Tidak ditemukan ucapan dari `Participant` pada file yang diunggah. "
-        "Pastikan baris partisipan diberi label `Participant` pada kolom pembicara "
+        "Pastikan baris partisipan diberi label `Participant` pada kolom `speaker` "
         "(minimal 15–20 kata bahasa Inggris)."
     )
     st.stop()
@@ -159,7 +142,7 @@ if parsed.participant_utterances == 0 or parsed.participant_word_count == 0:
 if parsed.participant_word_count < 15:
     st.warning(
         f"Ucapan Participant hanya berisi **{parsed.participant_word_count} kata**. "
-        "Untuk hasil pengelompokan topik yang bermakna, disarankan minimal **15–20 kata "
+        "Untuk hasil prediksi topik yang lebih baik, disarankan minimal **15–20 kata "
         "bahasa Inggris** dari Participant."
     )
 
@@ -175,9 +158,9 @@ predict_btn = st.button(
 
 if predict_btn:
     spinner_msg = (
-        "Menjalankan inferensi CombinedTM..."
+        "Menjalankan prediksi topik..."
         if is_model_loaded()
-        else "Loading CombinedTM & MPNet model (first run only, ~15-30s)..."
+        else "Memuat model CombinedTM & MPNet (hanya pada prediksi pertama, ~15-30 detik)..."
     )
     try:
         with st.spinner(spinner_msg):
@@ -188,19 +171,18 @@ if predict_btn:
                 seed=42,
             )
         st.session_state["sec3_prediction"] = prediction
-        with status_placeholder.container():
-            render_model_status_badge(is_model_loaded())
+        render_model_status_badge(is_model_loaded(), target=status_placeholder)
     except ValueError as exc:
         st.error(
-            f"Teks Participant tidak mencukupi untuk inferensi ({exc}). "
+            f"Teks Participant tidak mencukupi untuk prediksi ({exc}). "
             "Disarankan menyediakan minimal 15–20 kata bahasa Inggris dari Participant."
         )
     except Exception as exc:
-        st.error(f"Gagal menjalankan inferensi CombinedTM: {exc}")
+        st.error(f"Gagal menjalankan prediksi topik: {exc}")
 
 if st.session_state.get("sec3_prediction") is not None:
     st.divider()
     render_prediction_result(
         st.session_state["sec3_prediction"],
-        section_heading=f"Hasil Prediksi CombinedTM — {uploaded_file.name}",
+        section_heading=f"Hasil Prediksi Topik — {uploaded_file.name}",
     )

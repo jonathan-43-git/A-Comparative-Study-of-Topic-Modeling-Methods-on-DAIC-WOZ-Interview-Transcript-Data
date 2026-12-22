@@ -15,16 +15,14 @@ from services.model_loader import is_model_loaded, run_ctm_prediction
 
 inject_custom_css()
 
-st.title("Section 2 — Test Data Simulator")
+st.title("Test Data Simulator")
 st.caption(
-    "Simulasikan inferensi langsung (live CombinedTM) pada 13 partisipan data uji "
-    "(held-out test set DAIC-WOZ) yang mencakup seluruh 13 topik dominan."
+    "Simulasikan prediksi topik secara langsung pada sampel partisipan acak dari data uji wawancara."
 )
 
-# Subtle live model status badge (updates cleanly when model loads)
+# Subtle live model status badge
 status_placeholder = st.empty()
-with status_placeholder.container():
-    render_model_status_badge(is_model_loaded())
+render_model_status_badge(is_model_loaded(), target=status_placeholder)
 
 samples = load_test_samples_bundle()
 if not samples:
@@ -66,16 +64,14 @@ with btn_col2:
 # ==========================================
 # PARTICIPANT METADATA CARDS
 # ==========================================
-st.markdown("### Informasi Partisipan Sampel Uji")
+st.markdown("### Informasi Partisipan")
 
-severity_label, binary_status = get_phq_severity(sample["phq_score"])
+severity_label, _ = get_phq_severity(sample["phq_score"])
 phq_binary_str = "Depressed" if int(sample["phq_binary"]) == 1 else "Non-Depressed"
 
-m1, m2, m3, m4 = st.columns(4)
+m1, m2 = st.columns(2)
 m1.metric("Participant ID", f"#{sample['participant_id']}")
-m2.metric("Gender", sample["gender"])
-m3.metric("Num Segments", f"{sample['num_segments']} segmen")
-m4.metric(
+m2.metric(
     "PHQ-8 Score",
     f"{sample['phq_score']} / 24",
     delta=f"{phq_binary_str} • {severity_label.split(' ')[0]}",
@@ -87,26 +83,7 @@ m4.metric(
 # ORIGINAL INTERVIEW DIALOGUE PREVIEW
 # ==========================================
 st.markdown("### Pratinjau Dialog Wawancara Asli")
-st.caption(
-    f"File: `{sample['file']}` • Total giliran bicara: **{sample['total_turns']}** "
-    f"(Ellie/Interviewer: {sample['interviewer_turns']}, Participant: {sample['participant_turns']})"
-)
 render_dialogue(sample["dialogue"], height=390)
-
-with st.expander("Inspeksi Teks Input Model (`ctm_embedding_clean`)", expanded=False):
-    clean_text = sample.get("ctm_embedding_clean", "")
-    word_count = len(clean_text.split())
-    st.caption(
-        f"Teks bersih ucapan Participant yang digunakan langsung untuk inferensi "
-        f"CombinedTM (`already_cleaned=True`, {word_count} kata):"
-    )
-    st.text_area(
-        "ctm_embedding_clean",
-        value=clean_text,
-        height=180,
-        disabled=True,
-        label_visibility="collapsed",
-    )
 
 # ==========================================
 # LIVE COMBINEDTM INFERENCE
@@ -114,12 +91,12 @@ with st.expander("Inspeksi Teks Input Model (`ctm_embedding_clean`)", expanded=F
 if predict_clicked:
     clean_text = sample.get("ctm_embedding_clean", "").strip()
     if not clean_text:
-        st.error("Teks `ctm_embedding_clean` untuk partisipan ini kosong.")
+        st.error("Teks partisipan untuk sampel ini kosong.")
     else:
         spinner_msg = (
-            "Menjalankan inferensi CombinedTM..."
+            "Menjalankan prediksi topik..."
             if is_model_loaded()
-            else "Loading CombinedTM & MPNet model (first run only, ~15-30s)..."
+            else "Memuat model CombinedTM & MPNet (hanya pada prediksi pertama, ~15-30 detik)..."
         )
         try:
             with st.spinner(spinner_msg):
@@ -130,19 +107,18 @@ if predict_clicked:
                     seed=42,
                 )
             st.session_state["sec2_prediction"] = prediction
-            with status_placeholder.container():
-                render_model_status_badge(is_model_loaded())
+            render_model_status_badge(is_model_loaded(), target=status_placeholder)
         except Exception as exc:
-            st.error(f"Gagal menjalankan inferensi CombinedTM: {exc}")
+            st.error(f"Gagal menjalankan prediksi topik: {exc}")
 
 if st.session_state["sec2_prediction"] is not None:
     st.divider()
     render_prediction_result(
         st.session_state["sec2_prediction"],
-        section_heading=f"Hasil Prediksi CombinedTM — Participant #{sample['participant_id']}",
+        section_heading=f"Hasil Prediksi Topik — Participant #{sample['participant_id']}",
     )
 else:
     st.info(
-        "Klik **Predict / Cluster Topic** untuk menjalankan inferensi langsung (live) "
-        "menggunakan model CombinedTM pada transkrip partisipan di atas."
+        "Klik **Predict / Cluster Topic** untuk menjalankan prediksi topik pada "
+        "transkrip partisipan di atas."
     )
