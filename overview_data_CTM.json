@@ -1,0 +1,222 @@
+{
+    "title": "Topic Modeling pada Data Transkrip Wawancara DAIC-WOZ",
+    "topic_modeling_description": "Topic modeling merupakan salah satu teknik analisis teks yang digunakan untuk menemukan tema atau topik tersembunyi dalam sekumpulan dokumen. Teknik ini membantu mengelompokkan kata-kata yang memiliki keterkaitan sehingga pola dan tema utama yang dibahas dalam kumpulan teks dapat lebih mudah diidentifikasi dan dipahami.",
+    "selected_model": {
+        "name": "Combined Topic Models (CTM)",
+        "description": "Dalam penelitian ini, dilakukan perbandingan terhadap empat metode topic modeling, yaitu Latent Dirichlet Allocation (LDA), Non-negative Matrix Factorization (NMF), BERTopic, dan Combined Topic Models (CTM). Berdasarkan hasil evaluasi Topic Coherence dan Topic Diversity dalam penelitian ini, CTM terpilih sebagai model dengan hasil terbaik.",
+        "model_explanation": "Combined Topic Models (CTM) merupakan metode topic modeling yang menggabungkan pendekatan neural topic modeling dengan representasi semantik berbasis embedding. Model ini memanfaatkan informasi semantik dari dokumen untuk membantu menemukan topik tersembunyi dalam kumpulan teks. Setiap topik direpresentasikan melalui kumpulan kata yang memiliki keterkaitan."
+    },
+    "dataset_description": "Distress Analysis Interview Corpus (DAIC-WOZ) merupakan dataset yang berisi wawancara klinis antara partisipan dan pewawancara virtual bernama Ellie. Dataset ini dikembangkan untuk mendukung penelitian terkait kondisi kesehatan mental, termasuk depresi, kecemasan, dan post-traumatic stress disorder (PTSD).",
+    "dataset_usage": "Dalam penelitian ini, data yang digunakan hanya berupa transkrip teks hasil wawancara dari DAIC-WOZ. Transkrip tersebut berisi percakapan antara partisipan dan pewawancara virtual. Melalui data teks ini, proses topic modeling dilakukan untuk menemukan dan mengeksplorasi berbagai topik yang muncul dalam percakapan.",
+    "topics": [
+        {
+            "display_name": "Topic 1",
+            "topic_id": 1,
+            "top_words": [
+                "sleep",
+                "night",
+                "wake",
+                "fall",
+                "hour",
+                "diagnose",
+                "need",
+                "bed",
+                "try",
+                "week"
+            ]
+        },
+        {
+            "display_name": "Topic 2",
+            "topic_id": 2,
+            "top_words": [
+                "hard",
+                "decision",
+                "handle",
+                "leave",
+                "life",
+                "wish",
+                "situation",
+                "regret",
+                "money",
+                "differently"
+            ]
+        },
+        {
+            "display_name": "Topic 3",
+            "topic_id": 3,
+            "top_words": [
+                "parent",
+                "child",
+                "son",
+                "mother",
+                "daughter",
+                "raise",
+                "wife",
+                "everyday",
+                "kid",
+                "young"
+            ]
+        },
+        {
+            "display_name": "Topic 4",
+            "topic_id": 4,
+            "top_words": [
+                "people",
+                "love",
+                "job",
+                "different",
+                "work",
+                "los",
+                "dream",
+                "angeles",
+                "child",
+                "music"
+            ]
+        },
+        {
+            "display_name": "Topic 5",
+            "topic_id": 5,
+            "top_words": [
+                "mile",
+                "medicine",
+                "climate",
+                "sleeping",
+                "window",
+                "race",
+                "transportation",
+                "west",
+                "extrovert",
+                "sunny"
+            ]
+        },
+        {
+            "display_name": "Topic 6",
+            "topic_id": 6,
+            "top_words": [
+                "close",
+                "year",
+                "family",
+                "brother",
+                "mom",
+                "sister",
+                "old",
+                "dad",
+                "live",
+                "mother"
+            ]
+        },
+        {
+            "display_name": "Topic 7",
+            "topic_id": 7,
+            "top_words": [
+                "different",
+                "travel",
+                "new",
+                "place",
+                "los",
+                "love",
+                "angeles",
+                "mexico",
+                "experience",
+                "culture"
+            ]
+        },
+        {
+            "display_name": "Topic 8",
+            "topic_id": 8,
+            "top_words": [
+                "los",
+                "angeles",
+                "live",
+                "business",
+                "traffic",
+                "degree",
+                "coast",
+                "big",
+                "study",
+                "beach"
+            ]
+        },
+        {
+            "display_name": "Topic 9",
+            "topic_id": 9,
+            "top_words": [
+                "temper",
+                "people",
+                "argue",
+                "control",
+                "try",
+                "situation",
+                "angry",
+                "walk",
+                "time",
+                "shy"
+            ]
+        },
+        {
+            "display_name": "Topic 10",
+            "topic_id": 10,
+            "top_words": [
+                "help",
+                "therapy",
+                "therapist",
+                "medication",
+                "feel",
+                "talk",
+                "ptsd",
+                "problem",
+                "happy",
+                "worry"
+            ]
+        },
+        {
+            "display_name": "Topic 11",
+            "topic_id": 11,
+            "top_words": [
+                "feel",
+                "sleep",
+                "day",
+                "positive",
+                "happen",
+                "happy",
+                "easy",
+                "erase",
+                "life",
+                "memory"
+            ]
+        },
+        {
+            "display_name": "Topic 12",
+            "topic_id": 12,
+            "top_words": [
+                "friend",
+                "best",
+                "regret",
+                "happy",
+                "person",
+                "wish",
+                "hang",
+                "weight",
+                "movie",
+                "enjoy"
+            ]
+        },
+        {
+            "display_name": "Topic 13",
+            "topic_id": 13,
+            "top_words": [
+                "job",
+                "school",
+                "work",
+                "college",
+                "start",
+                "degree",
+                "dream",
+                "law",
+                "class",
+                "health"
+            ]
+        }
+    ],
+    "total_topics": 13
+}
