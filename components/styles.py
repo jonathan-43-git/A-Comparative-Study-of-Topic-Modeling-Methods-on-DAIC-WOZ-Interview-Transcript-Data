@@ -348,11 +348,11 @@ def render_label_disclaimer() -> None:
 
 
 def get_model_status_badge_html(is_loaded: bool) -> str:
-    """Return HTML markup for the CombinedTM + MPNet cache status badge."""
+    """Return HTML markup for the model cache status badge."""
     if is_loaded:
         return (
             '<span class="ctm-status-badge ctm-status-ready">'
-            '&#9679; Model Ready in Cache (CombinedTM + MPNet)</span>'
+            '&#9679; Model Ready in Cache</span>'
         )
     return (
         '<span class="ctm-status-badge ctm-status-standby">'
