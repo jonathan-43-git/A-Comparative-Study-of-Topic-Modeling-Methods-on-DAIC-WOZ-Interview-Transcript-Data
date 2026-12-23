@@ -8,7 +8,12 @@ import streamlit as st
 
 from components.dialogue_view import render_dialogue
 from components.prediction_result import render_prediction_result
-from components.styles import inject_custom_css, render_model_status_badge
+from components.styles import (
+    inject_custom_css,
+    render_inference_loading_box,
+    render_model_status_badge,
+    scroll_to_bottom,
+)
 from config.topics import PHQ_NON_INPUT_TOOLTIP, get_phq_severity
 from services.data_loader import load_test_samples_bundle
 from services.model_loader import is_model_loaded, run_ctm_prediction
@@ -50,6 +55,8 @@ with btn_col1:
         candidates = [i for i in range(len(samples)) if i != prev_idx]
         st.session_state["sec2_sample_idx"] = random.choice(candidates) if candidates else 0
         st.session_state["sec2_prediction"] = None
+        new_pid = samples[st.session_state["sec2_sample_idx"]]["participant_id"]
+        st.toast(f"Sampel uji baru dimuat: Participant #{new_pid}", icon=":material/shuffle:")
 
 sample = samples[st.session_state["sec2_sample_idx"]]
 
@@ -88,26 +95,35 @@ render_dialogue(sample["dialogue"], height=390)
 # ==========================================
 # LIVE COMBINEDTM INFERENCE
 # ==========================================
+st.markdown('<div id="ctm-inference-anchor"></div>', unsafe_allow_html=True)
+loading_placeholder = st.empty()
+
 if predict_clicked:
     clean_text = sample.get("ctm_embedding_clean", "").strip()
     if not clean_text:
         st.error("Teks partisipan untuk sampel ini kosong.")
     else:
-        spinner_msg = (
-            "Menjalankan prediksi topik..."
-            if is_model_loaded()
-            else "Memuat model CombinedTM & MPNet (hanya pada prediksi pertama, ~15-30 detik)..."
+        st.toast("Memulai prediksi topik...", icon=":material/hourglass_top:")
+        render_inference_loading_box(
+            is_first_load=not is_model_loaded(),
+            target=loading_placeholder,
         )
+        scroll_to_bottom("ctm-inference-anchor")
         try:
-            with st.spinner(spinner_msg):
-                prediction = run_ctm_prediction(
-                    text=clean_text,
-                    already_cleaned=True,
-                )
+            prediction = run_ctm_prediction(
+                text=clean_text,
+                already_cleaned=True,
+            )
             st.session_state["sec2_prediction"] = prediction
             render_model_status_badge(is_model_loaded(), target=status_placeholder)
+            st.toast(
+                f"Prediksi topik selesai untuk Participant #{sample['participant_id']}",
+                icon=":material/check_circle:",
+            )
         except Exception as exc:
             st.error(f"Gagal menjalankan prediksi topik: {exc}")
+        finally:
+            loading_placeholder.empty()
 
 if st.session_state["sec2_prediction"] is not None:
     st.divider()

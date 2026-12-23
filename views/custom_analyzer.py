@@ -8,7 +8,12 @@ import streamlit as st
 
 from components.dialogue_view import render_dialogue
 from components.prediction_result import render_prediction_result
-from components.styles import inject_custom_css, render_model_status_badge
+from components.styles import (
+    inject_custom_css,
+    render_inference_loading_box,
+    render_model_status_badge,
+    scroll_to_bottom,
+)
 from config.topics import PHQ_NON_INPUT_TOOLTIP, get_phq_severity
 from services.model_loader import is_model_loaded, run_ctm_prediction
 from services.transcript_parser import (
@@ -108,9 +113,9 @@ if parsed.phq_score is not None:
         else f"{parsed.phq_score:.1f}"
     )
     s1, s2, s3, s4 = st.columns(4)
-    s1.metric("Total Utterances", parsed.total_utterances)
-    s2.metric("Participant Utterances", parsed.participant_utterances)
-    s3.metric("Participant Word Count", f"{parsed.participant_word_count} kata")
+    s1.metric("Total Ucapan", parsed.total_utterances)
+    s2.metric("Ucapan Partisipan", parsed.participant_utterances)
+    s3.metric("Jumlah Kata Partisipan", f"{parsed.participant_word_count} kata")
     s4.metric(
         "PHQ-8 Score",
         f"{phq_display} / 24",
@@ -120,9 +125,9 @@ if parsed.phq_score is not None:
     )
 else:
     s1, s2, s3 = st.columns(3)
-    s1.metric("Total Utterances", parsed.total_utterances)
-    s2.metric("Participant Utterances", parsed.participant_utterances)
-    s3.metric("Participant Word Count", f"{parsed.participant_word_count} kata")
+    s1.metric("Total Ucapan", parsed.total_utterances)
+    s2.metric("Ucapan Partisipan", parsed.participant_utterances)
+    s3.metric("Jumlah Kata Partisipan", f"{parsed.participant_word_count} kata")
 
 tab_chat, tab_table = st.tabs(["Pratinjau Dialog (Chat)", "Pratinjau Tabel"])
 with tab_chat:
@@ -156,20 +161,27 @@ predict_btn = st.button(
     use_container_width=False,
 )
 
+st.markdown('<div id="ctm-inference-anchor"></div>', unsafe_allow_html=True)
+loading_placeholder = st.empty()
+
 if predict_btn:
-    spinner_msg = (
-        "Menjalankan prediksi topik..."
-        if is_model_loaded()
-        else "Memuat model CombinedTM & MPNet (hanya pada prediksi pertama, ~15-30 detik)..."
+    st.toast("Memulai prediksi topik...", icon=":material/hourglass_top:")
+    render_inference_loading_box(
+        is_first_load=not is_model_loaded(),
+        target=loading_placeholder,
     )
+    scroll_to_bottom("ctm-inference-anchor")
     try:
-        with st.spinner(spinner_msg):
-            prediction = run_ctm_prediction(
-                text=parsed.raw_participant_text,
-                already_cleaned=False,
-            )
+        prediction = run_ctm_prediction(
+            text=parsed.raw_participant_text,
+            already_cleaned=False,
+        )
         st.session_state["sec3_prediction"] = prediction
         render_model_status_badge(is_model_loaded(), target=status_placeholder)
+        st.toast(
+            f"Prediksi topik selesai untuk {uploaded_file.name}",
+            icon=":material/check_circle:",
+        )
     except ValueError as exc:
         st.error(
             f"Teks Participant tidak mencukupi untuk prediksi ({exc}). "
@@ -177,6 +189,8 @@ if predict_btn:
         )
     except Exception as exc:
         st.error(f"Gagal menjalankan prediksi topik: {exc}")
+    finally:
+        loading_placeholder.empty()
 
 if st.session_state.get("sec3_prediction") is not None:
     st.divider()

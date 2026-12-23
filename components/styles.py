@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import html
+import time
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from config.topics import LABEL_DISCLAIMER_TEXT
 
@@ -311,6 +313,81 @@ def inject_custom_css() -> None:
             font-size: 0.9rem;
             line-height: 1.55;
         }
+
+        /* Tactile button click & hover feedback */
+        div[data-testid="stButton"] > button {
+            transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+        }
+        div[data-testid="stButton"] > button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(22, 78, 99, 0.16);
+        }
+        div[data-testid="stButton"] > button:active {
+            transform: scale(0.97) translateY(0px) !important;
+            box-shadow: 0 1px 4px rgba(22, 78, 99, 0.22) !important;
+        }
+
+        /* Prominent yet clean inference loading banner */
+        @keyframes ctm-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes ctm-progress-slide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(300%); }
+        }
+        .ctm-loading-card {
+            background: #F0F9FF;
+            color: #0F172A;
+            border: 1px solid #BAE6FD;
+            border-left: 4px solid #1F6F8B;
+            border-radius: 10px;
+            padding: 0.9rem 1.15rem;
+            margin: 0.75rem 0 1rem 0;
+            box-shadow: 0 2px 8px rgba(22, 78, 99, 0.08);
+        }
+        .ctm-loading-header {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+        .ctm-loading-spinner {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            border: 3px solid #CBE7F2;
+            border-top: 3px solid #1F6F8B;
+            border-radius: 50%;
+            animation: ctm-spin 0.85s linear infinite;
+        }
+        .ctm-loading-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #164E63;
+            line-height: 1.3;
+            margin: 0 0 0.15rem 0;
+        }
+        .ctm-loading-desc {
+            font-size: 0.86rem;
+            color: #475569;
+            line-height: 1.45;
+            margin: 0;
+        }
+        .ctm-loading-bar-track {
+            width: 100%;
+            height: 4px;
+            background: #DCEEF6;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+        .ctm-loading-bar-fill {
+            width: 35%;
+            height: 100%;
+            background: #1F6F8B;
+            border-radius: 999px;
+            animation: ctm-progress-slide 1.35s ease-in-out infinite;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -364,3 +441,69 @@ def render_model_status_badge(is_loaded: bool, target=None) -> None:
     """Render (or cleanly replace in an st.empty() slot) the model status badge."""
     slot = target if target is not None else st
     slot.markdown(get_model_status_badge_html(is_loaded), unsafe_allow_html=True)
+
+
+def render_inference_loading_box(is_first_load: bool, target=None) -> None:
+    """Render a clean, clearly visible loading banner during CombinedTM inference."""
+    if is_first_load:
+        title = "Memuat model &amp; memproses prediksi topik..."
+        desc = (
+            "Model CombinedTM &amp; MPNet sedang dimuat untuk pertama kali "
+            "(estimasi <strong>15–30 detik</strong>). Mohon tunggu sebentar."
+        )
+    else:
+        title = "Sedang memproses prediksi topik..."
+        desc = "Model CombinedTM sedang menghitung distribusi 13 topik dari teks partisipan."
+
+    slot = target if target is not None else st
+    slot.markdown(
+        f"""
+        <div class="ctm-loading-card" role="status" aria-live="polite">
+            <div class="ctm-loading-header">
+                <div class="ctm-loading-spinner"></div>
+                <div>
+                    <div class="ctm-loading-title">{title}</div>
+                    <p class="ctm-loading-desc">{desc}</p>
+                </div>
+            </div>
+            <div class="ctm-loading-bar-track">
+                <div class="ctm-loading-bar-fill"></div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def scroll_to_bottom(anchor_id: str = "ctm-inference-anchor") -> None:
+    """Smoothly scroll the Streamlit page to the inference/bottom section."""
+    nonce = time.time_ns()
+    components.html(
+        f"""
+        <!-- scroll-trigger-{nonce} -->
+        <script>
+        (function() {{
+            const doc = window.parent.document;
+            function doScroll() {{
+                const anchor = doc.getElementById("{anchor_id}");
+                if (anchor) {{
+                    anchor.scrollIntoView({{ behavior: "smooth", block: "start" }});
+                }}
+                const containers = doc.querySelectorAll(
+                    '[data-testid="stMain"], [data-testid="stAppViewContainer"], section.main'
+                );
+                containers.forEach((el) => {{
+                    if (el.scrollHeight > el.clientHeight) {{
+                        el.scrollTo({{ top: el.scrollHeight, behavior: "smooth" }});
+                    }}
+                }});
+                window.parent.scrollTo({{ top: doc.body.scrollHeight, behavior: "smooth" }});
+            }}
+            doScroll();
+            setTimeout(doScroll, 120);
+            setTimeout(doScroll, 350);
+        }})();
+        </script>
+        """,
+        height=0,
+    )
