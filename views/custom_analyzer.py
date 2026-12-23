@@ -167,8 +167,6 @@ if predict_btn:
             prediction = run_ctm_prediction(
                 text=parsed.raw_participant_text,
                 already_cleaned=False,
-                n_samples=20,
-                seed=42,
             )
         st.session_state["sec3_prediction"] = prediction
         render_model_status_badge(is_model_loaded(), target=status_placeholder)

@@ -49,11 +49,15 @@ def get_ctm_predictor(deploy_dir: str = DEFAULT_DEPLOY_DIR) -> Any:
 def run_ctm_prediction(
     text: str,
     already_cleaned: bool,
-    n_samples: int = 20,
-    seed: int = 42,
+    n_samples: int | None = None,
+    seed: int | None = None,
     deploy_dir: str = DEFAULT_DEPLOY_DIR,
 ) -> dict[str, Any]:
-    """Load the cached predictor (if needed) and run CPU inference under torch.inference_mode."""
+    """Load the cached predictor (if needed) and run CPU inference under torch.inference_mode.
+
+    When `n_samples` or `seed` is omitted (`None`), the predictor uses `default_n_samples`
+    and `locked_seed` from `ctm_final_deployment/deployment_config.json`.
+    """
     predictor = get_ctm_predictor(deploy_dir=deploy_dir)
     _get_loader_state()["loaded"] = True
 

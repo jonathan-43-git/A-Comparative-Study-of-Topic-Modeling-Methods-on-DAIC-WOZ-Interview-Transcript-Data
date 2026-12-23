@@ -103,8 +103,6 @@ if predict_clicked:
                 prediction = run_ctm_prediction(
                     text=clean_text,
                     already_cleaned=True,
-                    n_samples=20,
-                    seed=42,
                 )
             st.session_state["sec2_prediction"] = prediction
             render_model_status_badge(is_model_loaded(), target=status_placeholder)

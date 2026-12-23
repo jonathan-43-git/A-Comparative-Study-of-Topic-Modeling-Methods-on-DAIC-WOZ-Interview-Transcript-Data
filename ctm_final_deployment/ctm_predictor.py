@@ -55,6 +55,46 @@ def _wn_pos(tag: str) -> str:
     return wordnet.NOUN
 
 
+_DEFAULT_ACRONYM_MAP = {
+    "l_a": "los angeles",
+    "l_a's": "los angeles",
+    "l_a_x": "lax",
+    "t_v": "tv",
+    "t_v's": "tv",
+    "p_t_s_d": "ptsd",
+    "u_c_l_a": "ucla",
+    "u_s": "us",
+    "u_s_c": "usc",
+    "g_e_d": "ged",
+    "d_c": "dc",
+    "d_u_i": "dui",
+    "p_h_d": "phd",
+    "p_h_ds": "phd",
+    "m_b_a": "mba",
+    "a_d_h_d": "adhd",
+    "e_r": "er",
+    "a_a": "aa",
+    "c_e_o": "ceo",
+    "i_q": "iq",
+    "g_p_s": "gps",
+    "h_r": "hr",
+    "c_d_c": "cdc",
+    "c_o_p_d": "copd",
+    "n_b_a": "nba",
+    "b_f_a": "bfa",
+    "s_m_c": "smc",
+    "i_t": "it",
+    "b_s": "bs",
+    "a_m": "am",
+    "p_m": "pm",
+}
+
+_DEFAULT_VOCAL_FILLERS = {
+    "um", "uh", "uhm", "umm", "uhh", "hmm", "hm", "mm", "mhm", "mmhmm",
+    "erm", "ah", "eh", "oh", "huh", "er", "uhhuh", "aha", "ooh", "oof", "ugh",
+}
+
+
 class CTMDeploymentPredictor:
     def __init__(self, deploy_dir, device=None):
         _ensure_nltk()
@@ -66,11 +106,26 @@ class CTMDeploymentPredictor:
         self.id2token = joblib.load(self.deploy_dir / "id2token.joblib")
         self.topic_word_probs = np.load(self.deploy_dir / "topic_word_distribution.npy")
 
+        self.locked_seed = int(self.config.get("locked_seed", 42))
+        self.default_n_samples = int(self.config.get("default_n_samples", 20))
+
         rules = self.config["preprocessing_rules"]
         self.contraction_map = rules["contraction_map"]
         self.keep_short = set(rules["keep_short"])
-        self.all_sw = set(ENGLISH_STOP_WORDS) | set(stopwords.words("english")) | set(rules["spoken_stopwords"])
+        self.acronym_map = dict(rules.get("acronym_map", _DEFAULT_ACRONYM_MAP))
+        self.vocal_fillers = set(rules.get("vocal_fillers", _DEFAULT_VOCAL_FILLERS))
+        self.all_sw = (
+            set(ENGLISH_STOP_WORDS)
+            | set(stopwords.words("english"))
+            | self.vocal_fillers
+            | set(rules["spoken_stopwords"])
+        )
         self.lemmatizer = WordNetLemmatizer()
+        self.filler_re = re.compile(
+            r"\b(?:"
+            + "|".join(re.escape(w) for w in sorted(self.vocal_fillers, key=len, reverse=True))
+            + r")\b"
+        )
         self.contr_re = re.compile(
             r"(?<!\w)("
             + "|".join(re.escape(k) for k in sorted(self.contraction_map, key=len, reverse=True))
@@ -127,14 +182,41 @@ class CTMDeploymentPredictor:
             self.ctm.model.topic_word_matrix = self.ctm.model.beta
         self.ctm.best_components = torch.tensor(self.topic_word_probs, dtype=torch.float32, device=self.device)
 
+    def _replace_underscore_token(self, match: re.Match) -> str:
+        tok = match.group(0)
+        if tok in self.acronym_map:
+            return self.acronym_map[tok]
+        return tok.replace("_", "")
+
     def clean_raw_for_embedding(self, text: str) -> str:
-        t = str(text).lower()
-        t = re.sub(r"<[^>]+>|\[[^\]]+\]", " ", t)
-        t = re.sub(r"\b(scrubbed_entry|xxx)\b", " ", t)
-        t = re.sub(r"\b([a-z])(?:_([a-z]))+\b", lambda m: m.group(0).replace("_", ""), t)
-        t = re.sub(r"\b(uh+|um+|hmm+|hm+|erm+|er+|ah+|mm+|mhm)\b", " ", t)
-        t = re.sub(r"\s+", " ", t).strip()
-        return t
+        """Jalur 1 cleaning (identik dengan clean_ctm_data.py::clean_for_embedding)."""
+        if not isinstance(text, str):
+            text = "" if text is None else str(text)
+
+        text = text.replace("\u2019", "'").replace("\u2018", "'").replace("`", "'").lower()
+        # 1. Hapus catatan panjang khusus transkriber
+        text = re.sub(r"<participant\s+is\s+talking[^>]*>", " ", text)
+        # 2. Tangani tag pembuka <... yang tidak memiliki > penutup agar ucapan tidak ikut terhapus
+        text = re.sub(
+            r"<(?:clears?\s+throat|sync\.?|synch\.?|laughter|sigh|sniff(?:le)?|tisk|h)\b(?![^<>]{0,30}>)",
+            " ",
+            text,
+        )
+        # 3. Hapus seluruh tag non-ujaran <...> dan [...]
+        text = re.sub(r"<[^<>]{1,45}>", " ", text)
+        text = re.sub(r"\[[^\[\]]{1,45}\]", " ", text)
+        text = re.sub(r"[<>\[\]]", " ", text)
+        # 4. Hapus penanda anonimisasi DAIC-WOZ dan xxx/xxxx
+        text = re.sub(r"\bscrubbed_entry\b", " ", text)
+        text = re.sub(r"\bx{3,}\b", " ", text)
+        # 5. Normalisasi akronim ber-garis bawah
+        text = re.sub(r"\b[a-z]+(?:_[a-z]+)+(?:'s)?\b", self._replace_underscore_token, text)
+        # 6. Hapus vocal fillers murni
+        text = self.filler_re.sub(" ", text)
+        # 7. Bersihkan titik liar bekas <sync.
+        text = re.sub(r"(?<!\w)\.(?!\w)", " ", text)
+        text = re.sub(r"\s+", " ", text).strip()
+        return text
 
     def span_to_bow(self, span_text: str) -> str:
         text = self.contr_re.sub(lambda m: self.contraction_map[m.group(1)], span_text.lower())
@@ -190,7 +272,18 @@ class CTMDeploymentPredictor:
             segments.append((emb_span, self.span_to_bow(emb_span)))
         return segments
 
-    def predict_text(self, text: str, already_cleaned: bool = False, n_samples: int = 20, seed: int = 42) -> dict:
+    def predict_text(
+        self,
+        text: str,
+        already_cleaned: bool = False,
+        n_samples: int | None = None,
+        seed: int | None = None,
+    ) -> dict:
+        if n_samples is None:
+            n_samples = self.default_n_samples
+        if seed is None:
+            seed = self.locked_seed
+
         clean_emb = text.strip() if already_cleaned else self.clean_raw_for_embedding(text)
         segments = self.segment_text(clean_emb)
         if not segments:
